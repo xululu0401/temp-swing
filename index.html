@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>这温差受得了吗 - 温度变化适应评估</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px 10px;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+    }
+    
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    
+    .subtitle {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    
+    .content {
+      padding: 25px 20px;
+    }
+    
+    .section {
+      margin-bottom: 30px;
+    }
+    
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #667eea;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 20px;
+      background: #667eea;
+      border-radius: 2px;
+    }
+    
+    .input-group {
+      margin-bottom: 15px;
+    }
+    
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #555;
+    }
+    
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.3s;
+    }
+    
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      width: 100%;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .btn-secondary {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+    }
+    
+    .btn-secondary:hover {
+      background: #f8f9ff;
+    }
+    
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .preset-btn {
+      padding: 10px 15px;
+      font-size: 13px;
+      background: white;
+      color: #667eea;
+      border: 2px solid #e0e0e0;
+      text-align: left;
+    }
+    
+    .preset-btn:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+    
+    .report {
+      display: none;
+      animation: fadeIn 0.5s;
+    }
+    
+    .report.show {
+      display: block;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .report-card {
+      background: #f8f9ff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-left: 4px solid #667eea;
+    }
+    
+    .report-card h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: #667eea;
+    }
+    
+    .diagnosis-summary {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    
+    .risk-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 5px 5px 5px 0;
+    }
+    
+    .risk-low {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .risk-moderate {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .risk-high {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin: 15px 0;
+    }
+    
+    .info-item {
+      background: white;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    
+    .info-label {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 4px;
+    }
+    
+    .info-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: #667eea;
+    }
+    
+    .recommendation-list {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .recommendation-list li {
+      padding: 10px 0;
+      padding-left: 24px;
+      position: relative;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .recommendation-list li:last-child {
+      border-bottom: none;
+    }
+    
+    .recommendation-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #667eea;
+      font-weight: bold;
+    }
+    
+    .timeline {
+      position: relative;
+      padding-left: 30px;
+      margin: 20px 0;
+    }
+    
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 8px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #e0e0e0;
+    }
+    
+    .timeline-item {
+      position: relative;
+      padding-bottom: 20px;
+    }
+    
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -26px;
+      top: 4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #667eea;
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px #667eea;
+    }
+    
+    .timeline-time {
+      font-weight: 600;
+      color: #667eea;
+      margin-bottom: 4px;
+    }
+    
+    .timeline-desc {
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .export-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+    
+    .export-btn {
+      padding: 10px;
+      font-size: 13px;
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+    }
+    
+    @media (max-width: 600px) {
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .presets {
+        grid-template-columns: 1fr;
+      }
+      
+      .export-buttons {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+    }
+    
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>这温差受得了吗</h1>
+      <p class="subtitle">温度变化适应评估 · 体检报告式分析</p>
+    </header>
+    
+    <div class="content">
+      <!-- 输入区 -->
+      <section class="section">
+        <div class="section-title">输入参数</div>
+        
+        <div class="presets">
+          <button class="preset-btn" onclick="loadPreset('unseasonableWarmth')">
+            <div style="font-weight: 600;">12月反常回暖</div>
+            <div style="font-size: 11px; color: #888;">寒潮将至</div>
+          </button>
+          <button class="preset-btn" onclick="loadPreset('summerHeatWave')">
+            <div style="font-weight: 600;">夏季热浪</div>
+            <div style="font-size: 11px; color: #888;">酷暑来袭</div>
+          </button>
+          <button class="preset-btn" onclick="loadPreset('winterCommute')">
+            <div style="font-weight: 600;">冬季通勤</div>
+            <div style="font-size: 11px; color: #888;">室内到户外</div>
+          </button>
+          <button class="preset-btn" onclick="loadPreset('springTransition')">
+            <div style="font-weight: 600;">春季昼夜</div>
+            <div style="font-size: 11px; color: #888;">温差较大</div>
+          </button>
+          <button class="preset-btn" onclick="loadPreset('travelClimate')">
+            <div style="font-weight: 600;">旅行换季</div>
+            <div style="font-size: 11px; color: #888;">跨气候带</div>
+          </button>
+        </div>
+        
+        <div class="input-row">
+          <div class="input-group">
+            <label>当前温度 (°C)</label>
+            <input type="number" id="currentTemp" value="18" step="0.1">
+          </div>
+          <div class="input-group">
+            <label>即将温度 (°C)</label>
+            <input type="number" id="futureTemp" value="2" step="0.1">
+          </div>
+        </div>
+        
+        <div class="input-group">
+          <label>变化时间 (小时)</label>
+          <input type="number" id="hours" value="12" min="0.5" step="0.5">
+        </div>
+        
+        <div class="input-group">
+          <label>活动强度</label>
+          <select id="activity">
+            <option value="1.0">静坐（办公、阅读）</option>
+            <option value="1.6" selected>轻度活动（慢走、家务）</option>
+            <option value="2.5">中等活动（快走、骑车）</option>
+            <option value="4.0">剧烈活动（跑步、运动）</option>
+          </select>
+        </div>
+        
+        <div class="input-group">
+          <label>当前着装</label>
+          <select id="clothing">
+            <option value="0.5">单薄夏装（短袖+短裤）</option>
+            <option value="1.0" selected>正常着装（长袖+长裤）</option>
+            <option value="1.5">商务装（西装）</option>
+            <option value="2.5">厚重冬装（毛衣+羽绒服）</option>
+          </select>
+        </div>
+        
+        <button onclick="analyze()">生成健康报告</button>
+      </section>
+      
+      <!-- 报告区 -->
+      <div id="report" class="report">
+        <!-- 诊断 -->
+        <section class="section">
+          <div class="report-card">
+            <h3>🩺 诊断</h3>
+            <div class="diagnosis-summary" id="diagnosisSummary"></div>
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">变化幅度</div>
+                <div class="info-value" id="diagnosisDelta"></div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">变化速率</div>
+                <div class="info-value" id="diagnosisRate"></div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">变化类型</div>
+                <div class="info-value" id="diagnosisType"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- 风险评估 -->
+        <section class="section">
+          <div class="report-card">
+            <h3>⚠️ 风险评估</h3>
+            <div id="riskDescription" style="margin-bottom: 15px;"></div>
+            <div id="riskBadges"></div>
+            <div id="vulnerableGroups" style="margin-top: 15px; font-size: 14px; color: #666;"></div>
+          </div>
+        </section>
+        
+        <!-- 处方 -->
+        <section class="section">
+          <div class="report-card">
+            <h3>💊 处方建议</h3>
+            
+            <div style="margin-bottom: 20px;">
+              <h4 style="font-size: 15px; font-weight: 600; margin-bottom: 10px;">衣物调整</h4>
+              <div id="clothingRec"></div>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+              <h4 style="font-size: 15px; font-weight: 600; margin-bottom: 10px;">活动建议</h4>
+              <ul class="recommendation-list" id="activityRec"></ul>
+            </div>
+            
+            <div>
+              <h4 style="font-size: 15px; font-weight: 600; margin-bottom: 10px;">营养/水分</h4>
+              <ul class="recommendation-list" id="nutritionRec"></ul>
+            </div>
+          </div>
+        </section>
+        
+        <!-- 预后 -->
+        <section class="section">
+          <div class="report-card">
+            <h3>🕐 预后 · 适应时间线</h3>
+            <div style="margin-bottom: 15px;">
+              <strong>急性调节期：</strong><span id="acuteTime"></span>
+              <br>
+              <strong>完全适应期：</strong><span id="fullTime"></span>
+            </div>
+            <div class="timeline" id="timeline"></div>
+          </div>
+        </section>
+        
+        <!-- 导出 -->
+        <section class="section">
+          <div class="export-buttons">
+            <button class="export-btn" onclick="exportCSV()">导出 CSV</button>
+            <button class="export-btn" onclick="exportMarkdown()">导出 MD</button>
+            <button class="export-btn" onclick="exportJSON()">导出 JSON</button>
+            <button class="export-btn" onclick="exportPNG()">导出 PNG</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  
+  <script src="core.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
